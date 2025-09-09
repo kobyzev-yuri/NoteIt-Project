@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Folders - NoteIt{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>
+                <i class="fas fa-folder text-primary me-2"></i>
+                My Folders
+            </h1>
+            <a href="{{ url_for('folders.create') }}" class="btn btn-primary">
+                <i class="fas fa-folder-plus me-2"></i>New Folder
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    {% if folders %}
+        {% for folder in folders %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-folder text-primary me-2"></i>
+                        <a href="{{ url_for('folders.view', id=folder.id) }}" class="text-decoration-none">
+                            {{ folder.name }}
+                        </a>
+                    </h5>
+                    {% if folder.description %}
+                        <p class="card-text text-muted">
+                            {{ folder.description[:100] }}{% if folder.description|length > 100 %}...{% endif %}
+                        </p>
+                    {% endif %}
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            <i class="fas fa-calendar me-1"></i>
+                            {{ folder.created_at.strftime('%m/%d/%Y') }}
+                        </small>
+                        <div class="btn-group btn-group-sm">
+                            <a href="{{ url_for('folders.view', id=folder.id) }}" class="btn btn-outline-primary">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <a href="{{ url_for('folders.edit', id=folder.id) }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="col-12">
+            <div class="text-center py-5">
+                <i class="fas fa-folder fa-4x text-muted mb-4"></i>
+                <h3 class="text-muted">No folders yet</h3>
+                <p class="text-muted mb-4">Create your first folder to organize your notes!</p>
+                <a href="{{ url_for('folders.create') }}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-folder-plus me-2"></i>Create Your First Folder
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

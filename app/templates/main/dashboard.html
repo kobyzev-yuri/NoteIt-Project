@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - NoteIt{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">
+            <i class="fas fa-tachometer-alt text-primary me-2"></i>
+            Dashboard
+        </h1>
+        <p class="lead text-muted">Welcome back, {{ current_user.username }}!</p>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Quick Actions -->
+    <div class="col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-bolt me-2"></i>Quick Actions
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('notes.create') }}" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>New Note
+                    </a>
+                    <a href="{{ url_for('folders.create') }}" class="btn btn-success">
+                        <i class="fas fa-folder-plus me-2"></i>New Folder
+                    </a>
+                    <a href="{{ url_for('main.search') }}" class="btn btn-info">
+                        <i class="fas fa-search me-2"></i>Search
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Notes -->
+    <div class="col-lg-8 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-file-alt me-2"></i>Recent Notes
+                </h5>
+                <a href="{{ url_for('notes.index') }}" class="btn btn-sm btn-outline-light">
+                    View All
+                </a>
+            </div>
+            <div class="card-body">
+                {% if recent_notes %}
+                    <div class="list-group list-group-flush">
+                        {% for note in recent_notes %}
+                        <a href="{{ url_for('notes.view', id=note.id) }}" class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">{{ note.title }}</h6>
+                                <small class="text-muted">{{ note.updated_at.strftime('%m/%d/%Y') }}</small>
+                            </div>
+                            <p class="mb-1 text-muted">
+                                {{ note.content[:100] }}{% if note.content|length > 100 %}...{% endif %}
+                            </p>
+                            {% if note.folder %}
+                                <small class="text-primary">
+                                    <i class="fas fa-folder me-1"></i>{{ note.folder.name }}
+                                </small>
+                            {% endif %}
+                        </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-file-alt fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No notes yet. Create your first note!</p>
+                        <a href="{{ url_for('notes.create') }}" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>Create Note
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Folders -->
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-folder me-2"></i>Your Folders
+                </h5>
+                <a href="{{ url_for('folders.index') }}" class="btn btn-sm btn-outline-light">
+                    View All
+                </a>
+            </div>
+            <div class="card-body">
+                {% if folders %}
+                    <div class="row">
+                        {% for folder in folders %}
+                        <div class="col-md-6 col-lg-4 mb-3">
+                            <div class="card border-info">
+                                <div class="card-body">
+                                    <h6 class="card-title">
+                                        <i class="fas fa-folder text-info me-2"></i>
+                                        <a href="{{ url_for('folders.view', id=folder.id) }}" class="text-decoration-none">
+                                            {{ folder.name }}
+                                        </a>
+                                    </h6>
+                                    {% if folder.description %}
+                                        <p class="card-text text-muted small">
+                                            {{ folder.description[:80] }}{% if folder.description|length > 80 %}...{% endif %}
+                                        </p>
+                                    {% endif %}
+                                    <small class="text-muted">
+                                        <i class="fas fa-calendar me-1"></i>
+                                        Created {{ folder.created_at.strftime('%m/%d/%Y') }}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-folder fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No folders yet. Create your first folder!</p>
+                        <a href="{{ url_for('folders.create') }}" class="btn btn-info">
+                            <i class="fas fa-folder-plus me-2"></i>Create Folder
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

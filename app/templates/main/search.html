@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Search Results - NoteIt{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">
+            <i class="fas fa-search text-primary me-2"></i>
+            Search Results
+        </h1>
+        <p class="lead text-muted">Search results for: <strong>"{{ query }}"</strong></p>
+    </div>
+</div>
+
+<!-- Search Form -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <form method="GET" action="{{ url_for('main.search') }}">
+                    <div class="input-group">
+                        <input type="text" class="form-control" name="q" value="{{ query }}" placeholder="Search notes and folders...">
+                        <button class="btn btn-primary" type="submit">
+                            <i class="fas fa-search me-2"></i>Search
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Search Results -->
+<div class="row">
+    <!-- Notes Results -->
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-file-alt me-2"></i>Notes ({{ notes|length }})
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if notes %}
+                    <div class="list-group list-group-flush">
+                        {% for note in notes %}
+                        <a href="{{ url_for('notes.view', id=note.id) }}" class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">{{ note.title }}</h6>
+                                <small class="text-muted">{{ note.updated_at.strftime('%m/%d/%Y') }}</small>
+                            </div>
+                            <p class="mb-1 text-muted">
+                                {{ note.content[:150] }}{% if note.content|length > 150 %}...{% endif %}
+                            </p>
+                            {% if note.folder %}
+                                <small class="text-primary">
+                                    <i class="fas fa-folder me-1"></i>{{ note.folder.name }}
+                                </small>
+                            {% endif %}
+                        </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-file-alt fa-2x text-muted mb-3"></i>
+                        <p class="text-muted">No notes found matching "{{ query }}"</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Folders Results -->
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-folder me-2"></i>Folders ({{ folders|length }})
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if folders %}
+                    <div class="list-group list-group-flush">
+                        {% for folder in folders %}
+                        <a href="{{ url_for('folders.view', id=folder.id) }}" class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">
+                                    <i class="fas fa-folder text-info me-2"></i>{{ folder.name }}
+                                </h6>
+                                <small class="text-muted">{{ folder.updated_at.strftime('%m/%d/%Y') }}</small>
+                            </div>
+                            {% if folder.description %}
+                                <p class="mb-1 text-muted">
+                                    {{ folder.description[:100] }}{% if folder.description|length > 100 %}...{% endif %}
+                                </p>
+                            {% endif %}
+                        </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-folder fa-2x text-muted mb-3"></i>
+                        <p class="text-muted">No folders found matching "{{ query }}"</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- No Results Message -->
+{% if not notes and not folders %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="fas fa-search fa-4x text-muted mb-4"></i>
+                <h4 class="text-muted">No results found</h4>
+                <p class="text-muted">Try searching with different keywords or check your spelling.</p>
+                <a href="{{ url_for('main.index') }}" class="btn btn-primary">
+                    <i class="fas fa-home me-2"></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+

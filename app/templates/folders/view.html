@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}{{ folder.name }} - NoteIt{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('folders.index') }}">Folders</a></li>
+                <li class="breadcrumb-item active">{{ folder.name }}</li>
+            </ol>
+        </nav>
+        
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1>
+                    <i class="fas fa-folder text-primary me-2"></i>
+                    {{ folder.name }}
+                </h1>
+                {% if folder.description %}
+                    <p class="text-muted">{{ folder.description }}</p>
+                {% endif %}
+            </div>
+            <div class="btn-group">
+                <a href="{{ url_for('notes.create', folder_id=folder.id) }}" class="btn btn-success">
+                    <i class="fas fa-plus me-2"></i>New Note
+                </a>
+                <a href="{{ url_for('folders.create', parent_id=folder.id) }}" class="btn btn-info">
+                    <i class="fas fa-folder-plus me-2"></i>New Subfolder
+                </a>
+                <a href="{{ url_for('folders.edit', id=folder.id) }}" class="btn btn-secondary">
+                    <i class="fas fa-edit me-2"></i>Edit
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Subfolders -->
+    {% if subfolders %}
+    <div class="col-12 mb-4">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-folder me-2"></i>Subfolders
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for subfolder in subfolders %}
+                    <div class="col-md-6 col-lg-4 mb-3">
+                        <div class="card border-info">
+                            <div class="card-body">
+                                <h6 class="card-title">
+                                    <i class="fas fa-folder text-info me-2"></i>
+                                    <a href="{{ url_for('folders.view', id=subfolder.id) }}" class="text-decoration-none">
+                                        {{ subfolder.name }}
+                                    </a>
+                                </h6>
+                                {% if subfolder.description %}
+                                    <p class="card-text text-muted small">
+                                        {{ subfolder.description[:80] }}{% if subfolder.description|length > 80 %}...{% endif %}
+                                    </p>
+                                {% endif %}
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar me-1"></i>
+                                    {{ subfolder.created_at.strftime('%m/%d/%Y') }}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Notes -->
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-file-alt me-2"></i>Notes
+                </h5>
+                <a href="{{ url_for('notes.create', folder_id=folder.id) }}" class="btn btn-sm btn-outline-light">
+                    <i class="fas fa-plus me-1"></i>New Note
+                </a>
+            </div>
+            <div class="card-body">
+                {% if notes %}
+                    <div class="list-group list-group-flush">
+                        {% for note in notes %}
+                        <a href="{{ url_for('notes.view', id=note.id) }}" class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">{{ note.title }}</h6>
+                                <small class="text-muted">{{ note.updated_at.strftime('%m/%d/%Y %H:%M') }}</small>
+                            </div>
+                            <p class="mb-1 text-muted">
+                                {{ note.content[:150] }}{% if note.content|length > 150 %}...{% endif %}
+                            </p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar me-1"></i>
+                                    Created {{ note.created_at.strftime('%m/%d/%Y') }}
+                                </small>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{{ url_for('notes.edit', id=note.id) }}" class="btn btn-outline-secondary btn-sm">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-file-alt fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No notes in this folder yet.</p>
+                        <a href="{{ url_for('notes.create', folder_id=folder.id) }}" class="btn btn-success">
+                            <i class="fas fa-plus me-2"></i>Create Your First Note
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

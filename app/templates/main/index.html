@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Welcome to NoteIt{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto text-center">
+        <h1 class="display-4 mb-4">
+            <i class="fas fa-sticky-note text-primary"></i>
+            Welcome to NoteIt
+        </h1>
+        <p class="lead mb-4">
+            A modern, multi-user markdown note-taking application built with Flask.
+            Organize your thoughts, ideas, and knowledge in a clean, intuitive interface.
+        </p>
+        
+        {% if current_user.is_authenticated %}
+            <div class="row mt-5">
+                <div class="col-md-4 mb-3">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-file-alt fa-3x text-primary mb-3"></i>
+                            <h5 class="card-title">Create Notes</h5>
+                            <p class="card-text">Write and organize your markdown notes with ease.</p>
+                            <a href="{{ url_for('notes.create') }}" class="btn btn-primary">
+                                <i class="fas fa-plus me-1"></i>New Note
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-folder fa-3x text-success mb-3"></i>
+                            <h5 class="card-title">Organize Folders</h5>
+                            <p class="card-text">Create folders to organize your notes hierarchically.</p>
+                            <a href="{{ url_for('folders.create') }}" class="btn btn-success">
+                                <i class="fas fa-plus me-1"></i>New Folder
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-search fa-3x text-info mb-3"></i>
+                            <h5 class="card-title">Search Everything</h5>
+                            <p class="card-text">Find your notes and folders with powerful search.</p>
+                            <a href="{{ url_for('main.search') }}" class="btn btn-info">
+                                <i class="fas fa-search me-1"></i>Search
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="mt-5">
+                <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg me-3">
+                    <i class="fas fa-user-plus me-2"></i>Get Started
+                </a>
+                <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary btn-lg">
+                    <i class="fas fa-sign-in-alt me-2"></i>Login
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+
